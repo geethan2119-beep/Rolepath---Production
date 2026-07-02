@@ -1,0 +1,268 @@
+openapi: 3.1.0
+info:
+  title: Rolepath API
+  version: 0.1.0
+  description: MVP API contract for the production Rolepath platform.
+servers:
+  - url: https://api.rolepath.example
+paths:
+  /api/me:
+    get:
+      summary: Get current user session details
+      responses:
+        "200":
+          description: Authenticated user
+  /api/profile/me:
+    get:
+      summary: Get authenticated profile
+      responses:
+        "200":
+          description: Profile returned
+    patch:
+      summary: Update authenticated profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfilePatchInput"
+      responses:
+        "200":
+          description: Profile updated
+  /api/profile/me/publish:
+    post:
+      summary: Publish authenticated profile
+      responses:
+        "200":
+          description: Profile published
+  /api/profile/me/unpublish:
+    post:
+      summary: Unpublish authenticated profile
+      responses:
+        "200":
+          description: Profile unpublished
+  /api/public/profiles/{slug}:
+    get:
+      summary: Get published profile by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public profile
+        "404":
+          description: Not found
+  /api/resumes:
+    get:
+      summary: List resumes
+      responses:
+        "200":
+          description: Resume list
+    post:
+      summary: Create resume record after upload
+      responses:
+        "201":
+          description: Resume created
+  /api/resumes/upload-url:
+    post:
+      summary: Generate signed upload URL
+      responses:
+        "200":
+          description: Upload URL generated
+  /api/resumes/{id}/activate:
+    post:
+      summary: Set active resume
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Resume activated
+  /api/scans:
+    post:
+      summary: Trigger job fetch and recommendation refresh
+      responses:
+        "202":
+          description: Scan accepted
+  /api/recommendations:
+    get:
+      summary: List recommendations
+      parameters:
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [relevant, recommend, latest]
+        - in: query
+          name: jobType
+          schema:
+            type: string
+        - in: query
+          name: level
+          schema:
+            type: string
+        - in: query
+          name: visa
+          schema:
+            type: string
+        - in: query
+          name: minScore
+          schema:
+            type: integer
+        - in: query
+          name: cursor
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated recommendations
+  /api/jobs/{id}:
+    get:
+      summary: Get job detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job returned
+  /api/jobs/{id}/similar:
+    get:
+      summary: Get similar jobs
+      responses:
+        "200":
+          description: Similar jobs
+  /api/jobs/{id}/contacts:
+    get:
+      summary: Get job contacts
+      responses:
+        "200":
+          description: Job contacts
+  /api/jobs/{id}/save:
+    post:
+      summary: Save a job
+      responses:
+        "200":
+          description: Job saved
+    delete:
+      summary: Remove a saved job
+      responses:
+        "204":
+          description: Job unsaved
+  /api/jobs/{id}/feedback:
+    post:
+      summary: Submit recommendation relevance feedback
+      responses:
+        "200":
+          description: Feedback recorded
+  /api/applications:
+    get:
+      summary: List applications
+      responses:
+        "200":
+          description: Applications returned
+    post:
+      summary: Create application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationInput"
+      responses:
+        "201":
+          description: Application created
+  /api/applications/{id}:
+    patch:
+      summary: Update application metadata
+      responses:
+        "200":
+          description: Application updated
+  /api/applications/{id}/confirm-apply:
+    post:
+      summary: Confirm external apply completion
+      responses:
+        "200":
+          description: Apply confirmed
+  /api/applications/{id}/status:
+    post:
+      summary: Transition application status
+      responses:
+        "200":
+          description: Status changed
+  /api/dashboard:
+    get:
+      summary: Get dashboard summary
+      responses:
+        "200":
+          description: Dashboard aggregates
+  /api/analytics/funnel:
+    get:
+      summary: Get funnel analytics
+      responses:
+        "200":
+          description: Funnel data
+  /api/analytics/platform-mix:
+    get:
+      summary: Get platform source mix
+      responses:
+        "200":
+          description: Platform mix
+  /api/analytics/score-distribution:
+    get:
+      summary: Get match score distribution
+      responses:
+        "200":
+          description: Score distribution
+  /api/goals/current:
+    get:
+      summary: Get current weekly goal
+      responses:
+        "200":
+          description: Weekly goal
+    put:
+      summary: Update current weekly goal
+      responses:
+        "200":
+          description: Weekly goal updated
+  /api/events:
+    post:
+      summary: Record analytics event
+      responses:
+        "202":
+          description: Event accepted
+components:
+  schemas:
+    ProfilePatchInput:
+      type: object
+      properties:
+        headline:
+          type: string
+        location:
+          type: string
+        summary:
+          type: string
+        published:
+          type: boolean
+    ApplicationInput:
+      type: object
+      required: [jobId, status]
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+          enum: [saved, submitted, interview, offer, rejected, withdrawn]
+        notes:
+          type: string
+        followUpDate:
+          type: string
+          format: date-time
